@@ -47,6 +47,12 @@ import { MurController } from './social/social.controller';
 import { Publication, PublicationSchema, GroupeAmis, GroupeAmisSchema } from './social/social.schemas';
 import { SocialController } from './social/social.controller';
 import { RaceChatMessage, RaceChatMessageSchema, RaceChatMute, RaceChatMuteSchema } from './social/social.schemas';
+import { SuppressionController } from './suppression/suppression.controller';
+import { SuppressionService } from './suppression/suppression.service';
+import { EffacementService } from './suppression/effacement.service';
+import { IdentiteService } from './suppression/identite.service';
+import { CourrielNonConfigure, ServiceCourriel } from './suppression/courriel';
+import { DemandeSuppression, DemandeSuppressionSchema } from './suppression/suppression.schemas';
 
 // Pipeline analytics (CDC Firestore→Mongo + feature store + outbox + multi-tenant)
 // — activé uniquement si Mongo est configuré (sinon DI échoue au boot standalone).
@@ -70,6 +76,7 @@ const PIPELINE_FEATURES = HAS_MONGO
         { name: Publication.name, schema: PublicationSchema },
         { name: GroupeAmis.name, schema: GroupeAmisSchema },
         { name: RaceChatMute.name, schema: RaceChatMuteSchema },
+        { name: DemandeSuppression.name, schema: DemandeSuppressionSchema },
       ]),
       // ⚠ LA PASSERELLE GRAPHQL A ÉTÉ RETIRÉE LE 13/09/2026.
       // Elle exposait `/graphql` avec trois requêtes — statut du pipeline, flux
@@ -129,12 +136,12 @@ import { AccountService } from './account/account.service';
       : []),
     ...PIPELINE_FEATURES,
   ],
-  controllers: [HealthController, FlagsController, SocialController, UsersController, ReferralController, StravaController, AccountController, FilesController, NutritionController, InsightsController, AiController, MlController, ...(HAS_MONGO ? [PipelineController, RacesController, OrgsController, NewsController, SupportMailController, MurController] : [])],
+  controllers: [HealthController, FlagsController, SocialController, UsersController, ReferralController, StravaController, AccountController, FilesController, NutritionController, InsightsController, AiController, MlController, ...(HAS_MONGO ? [PipelineController, RacesController, OrgsController, NewsController, SupportMailController, MurController, SuppressionController] : [])],
   providers: [
     // Capture les exceptions non gérées des contrôleurs AVANT que Nest ne les
     // transforme en 500 anonymes. Placé en tête : les filtres déclarés ensuite
     // gardent la main sur ce qu'ils traitent déjà (HttpException, etc.).
     { provide: APP_FILTER, useClass: SentryGlobalFilter },
-    FirebaseService, SecretsService, RedisService, FlagsService, UsersService, ReferralService, StravaService, AccountService, NutritionService, InsightsService, AiService, MlService, FastingGateway, ...(HAS_MONGO ? [PipelineService, RacesService, OrgsService, NewsService, SupportMailService, SocialGateway, MurService] : [])],
+    FirebaseService, SecretsService, RedisService, FlagsService, UsersService, ReferralService, StravaService, AccountService, NutritionService, InsightsService, AiService, MlService, FastingGateway, ...(HAS_MONGO ? [PipelineService, RacesService, OrgsService, NewsService, SupportMailService, SocialGateway, MurService, SuppressionService, EffacementService, IdentiteService, { provide: ServiceCourriel, useClass: CourrielNonConfigure }] : [])],
 })
 export class AppModule {}
