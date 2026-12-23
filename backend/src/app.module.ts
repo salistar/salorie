@@ -51,7 +51,7 @@ import { SuppressionController } from './suppression/suppression.controller';
 import { SuppressionService } from './suppression/suppression.service';
 import { EffacementService } from './suppression/effacement.service';
 import { IdentiteService } from './suppression/identite.service';
-import { CourrielNonConfigure, ServiceCourriel } from './suppression/courriel';
+import { CourrielBrevo, ServiceCourriel } from './suppression/courriel';
 import { DemandeSuppression, DemandeSuppressionSchema } from './suppression/suppression.schemas';
 
 // Pipeline analytics (CDC Firestore→Mongo + feature store + outbox + multi-tenant)
@@ -142,6 +142,6 @@ import { AccountService } from './account/account.service';
     // transforme en 500 anonymes. Placé en tête : les filtres déclarés ensuite
     // gardent la main sur ce qu'ils traitent déjà (HttpException, etc.).
     { provide: APP_FILTER, useClass: SentryGlobalFilter },
-    FirebaseService, SecretsService, RedisService, FlagsService, UsersService, ReferralService, StravaService, AccountService, NutritionService, InsightsService, AiService, MlService, FastingGateway, ...(HAS_MONGO ? [PipelineService, RacesService, OrgsService, NewsService, SupportMailService, SocialGateway, MurService, SuppressionService, EffacementService, IdentiteService, { provide: ServiceCourriel, useClass: CourrielNonConfigure }] : [])],
+    FirebaseService, SecretsService, RedisService, FlagsService, UsersService, ReferralService, StravaService, AccountService, NutritionService, InsightsService, AiService, MlService, FastingGateway, ...(HAS_MONGO ? [PipelineService, RacesService, OrgsService, NewsService, SupportMailService, SocialGateway, MurService, SuppressionService, EffacementService, IdentiteService, { provide: ServiceCourriel, useClass: CourrielBrevo }] : [])],
 })
 export class AppModule {}

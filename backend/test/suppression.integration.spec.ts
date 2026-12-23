@@ -278,11 +278,4 @@ describe('Suppression de compte publique', () => {
       expect(clerk.get(MOI)).toBe('clerk_nouveau');
     });
   });
-
-  it('la configuration livrée n’a aucun fournisseur d’e-mail : la route échoue fermée', async () => {
-    const { CourrielNonConfigure } = await import('../src/suppression/courriel');
-    const c = new CourrielNonConfigure();
-    expect(c.estConfigure()).toBe(false);
-    await expect(c.envoyer()).rejects.toThrow();
-  });
 });
